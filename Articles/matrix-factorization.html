@@ -4,21 +4,286 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>What is Matrix Factorization? | Saeid Hoseinipour</title>
+  <meta name="description" content="A plain-language introduction to matrix factorization — what it is, why it matters, and how it reveals latent structure in data.">
+  <meta name="author" content="Saeid Hoseinipour">
   <link rel="canonical" href="https://saeidhoseinipour.github.io/articles/matrix-factorization.html">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1f2328;
+      --muted: #5b6570;
+      --accent: #1a4b8c;
+      --accent-light: #eef3f9;
+      --border: #e3e6ea;
+      --code-bg: #f6f8fa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.7;
+    }
+
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+
+    .back {
+      display: inline-block;
+      margin-bottom: 1.5rem;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.95rem;
+    }
+    .back:hover { text-decoration: underline; }
+
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      line-height: 1.25;
+      margin: 0 0 0.75rem;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin: 2.25rem 0 0.75rem;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      margin: 1.75rem 0 0.5rem;
+    }
+
+    p { margin: 0 0 1.1rem; }
+
+    a.inline { color: var(--accent); text-decoration: none; }
+    a.inline:hover { text-decoration: underline; }
+
+    /* ---------- Media ---------- */
+    figure {
+      margin: 1.75rem 0;
+    }
+    figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    figcaption {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 0.5rem;
+    }
+
+    /* Responsive YouTube 16:9 */
+    .video {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      margin: 1.75rem 0;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .video iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* ---------- Callouts ---------- */
+    .note {
+      background: var(--accent-light);
+      border-left: 4px solid var(--accent);
+      padding: 0.9rem 1.1rem;
+      margin: 1.5rem 0;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.95rem;
+    }
+
+    /* ---------- Math ---------- */
+    .math {
+      text-align: center;
+      font-family: "Times New Roman", Times, serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      margin: 1.25rem 0;
+    }
+
+    /* ---------- Code ---------- */
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+    code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+    p code, li code {
+      background: var(--code-bg);
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    ul, ol { margin: 0 0 1.1rem; padding-left: 1.4rem; }
+    li { margin-bottom: 0.4rem; }
+
+    /* ---------- Footer links ---------- */
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .links a {
+      display: inline-block;
+      padding: 0.5rem 0.9rem;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .links a:hover { background: var(--accent-light); }
+  </style>
 </head>
 <body>
-  <article>
-    <h1>What is Matrix Factorization?</h1>
-    <p><em>By Saeid Hoseinipour</em></p>
+  <div class="wrap">
 
-    <!-- optional image -->
-    <img src="../assets/icons/WC_classic3_130.png" alt="Matrix factorization illustration" style="max-width:100%;height:auto;">
+    <a class="back" href="../index.html#articles">← Back to Articles</a>
+
+    <div class="eyebrow">Article</div>
+    <h1>What is Matrix Factorization?</h1>
+    <div class="meta">
+      By Saeid Hoseinipour &nbsp;·&nbsp; <em>December 2026</em>
+    </div>
 
     <p>
-      Your full article text goes here.
+      Matrix factorization is a family of methods that decompose a data matrix
+      into two or more lower-rank matrices. Instead of storing everything as one
+      large table, we capture the underlying <em>latent</em> structure that
+      generated the data. This idea underpins recommendation systems, topic
+      models, dimensionality reduction, and modern machine learning pipelines.
     </p>
 
-    <p><a href="../index.html#articles">← Back to Articles</a></p>
-  </article>
+    <!-- ===== Optional image (local or remote URL) ===== -->
+    <figure>
+      <img src="../assets/icons/WC_classic3_130.png" alt="Illustration of matrix factorization">
+      <figcaption>Figure 1. A data matrix approximated by the product of two low-rank factors.</figcaption>
+    </figure>
+
+    <h2>The Core Idea</h2>
+
+    <p>
+      Given a matrix <code>X</code> of size <code>m × n</code>, we look for two
+      smaller matrices <code>W</code> (<code>m × k</code>) and <code>H</code>
+      (<code>n × k</code>) such that their product approximates <code>X</code>:
+    </p>
+
+    <div class="math">
+      X ≈ W · H<sup>T</sup>
+    </div>
+
+    <p>
+      The rank <code>k</code> is chosen much smaller than <code>m</code> and
+      <code>n</code>, so the factorization compresses the data while preserving
+      its dominant patterns.
+    </p>
+
+    <div class="note">
+      <strong>Tip:</strong> In text analysis, <code>X</code> might be a
+      documents × terms matrix. The factor <code>W</code> then captures
+      document–topic weights, and <code>H</code> captures term–topic weights —
+      a natural path to topic modeling.
+    </div>
+
+    <!-- ===== Optional YouTube video ===== -->
+    <h2>Watch: Intuition in 3 Minutes</h2>
+    <div class="video">
+      <!-- Replace VIDEO_ID with the part after v= in the YouTube link -->
+      <iframe
+        src="https://www.youtube.com/embed/VIDEO_ID"
+        title="Matrix factorization explained"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        loading="lazy">
+      </iframe>
+    </div>
+
+    <h2>Why It Matters</h2>
+    <ul>
+      <li><strong>Dimensionality reduction</strong> — compress large tables into compact factors.</li>
+      <li><strong>Interpretability</strong> — components often correspond to real concepts (topics, users, items).</li>
+      <li><strong>Completion</strong> — predict missing entries, which powers recommendation systems.</li>
+      <li><strong>Denoising</strong> — the low-rank approximation filters out small, random variation.</li>
+    </ul>
+
+    <h2>A First Example in Python</h2>
+
+    <pre><code>import numpy as np
+from sklearn.decomposition import NMF
+
+X = np.random.rand(100, 80)          # example data matrix
+
+model = NMF(n_components=5, init="random", random_state=0)
+W = model.fit_transform(X)           # 100 x 5
+H = model.components_                # 5 x 80
+
+print(W.shape, H.shape)</code></pre>
+
+    <h2>Closing Thoughts</h2>
+
+    <p>
+      Matrix factorization is not a single algorithm but a way of thinking:
+      complex data often comes from a smaller set of hidden factors. Once you can
+      recover those factors, you gain compression, interpretation, and prediction
+      in a single, elegant framework.
+    </p>
+
+    <div class="links">
+      <a href="https://github.com/Saeidhoseinipour" target="_blank" rel="noopener noreferrer">
+        GitHub
+      </a>
+      <a href="../index.html#articles" rel="noopener noreferrer">
+        More Articles
+      </a>
+    </div>
+
+  </div>
 </body>
 </html>
